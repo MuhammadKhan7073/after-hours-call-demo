@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>After-hours call demo for a plumbing firm</title>
+<meta name="description" content="Call an invented plumbing firm after closing time and see the text message the owner gets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9h13a6 6 0 0 1 6 6v13' fill='none' stroke='%23a4522a' stroke-width='8'/%3E%3C/svg%3E">
+<style>
+:root{--wall:#dfe7e6;--ink:#15272c;--soft:#48595d;--copper:#a4522a;--water:#1d5f7c;--paper:#fff;--line:#a9b9b8;--alarm:#a62218;
+--sign:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;--text:"Segoe UI",-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:1rem/1.45 var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 24px}
+h1,h2,.firm,button{font-family:var(--sign)}
+h1{font-size:1.75rem;line-height:1.1;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.made-up{margin:0 0 16px;color:var(--ink)}
+.made-up b{background:#fff;padding:1px 5px}
+button{font-size:1.0625rem;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+
+/* the caller's phone */
+.phone{scroll-margin-top:6px;background:var(--ink);border-radius:26px;padding:10px;min-width:0}
+.screen{background:var(--paper);border-radius:17px;height:min(540px,calc(100svh - 84px));min-height:420px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.bar div{flex:1;min-width:0}
+.firm{display:block;font-weight:700;font-size:1.125rem;line-height:1.2;margin:0}
+.state{font-size:.875rem;color:var(--soft)}
+.idle{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:26px 18px 20px}
+.clock{font:700 3.5rem/1 var(--sign);margin:0;font-variant-numeric:tabular-nums}
+.day{margin:4px 0 26px;color:var(--soft)}
+.idle .firm{font-size:1.625rem}
+.idle p{margin:6px 0 0}
+.go{width:100%;min-height:58px;border:0;border-radius:10px;background:#1b6b45;color:#fff;font-size:1.25rem;font-weight:700}
+.go:hover{background:#14563a}
+.end{min-height:44px;padding:0 13px;border:0;border-radius:8px;background:var(--alarm);color:#fff;font-weight:700}
+.log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px;margin:0;display:flex;flex-direction:column;gap:9px}
+.log p{margin:0;max-width:88%;overflow-wrap:anywhere}
+.log .bot{padding-left:10px;border-left:4px solid var(--copper)}
+.log .me{align-self:flex-end;background:var(--water);color:#fff;padding:7px 11px;border-radius:9px 9px 2px 9px}
+.log .danger{border-color:var(--alarm);color:var(--alarm);font-weight:700}
+.answer{border-top:1px solid var(--line);padding:9px 10px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{min-height:44px;padding:5px 11px;text-align:left;background:#fff;border:1.5px solid var(--water);color:#154a62;border-radius:8px;font-size:1rem;line-height:1.15}
+.chips button:hover{background:#e6f0f4}
+form{display:flex;gap:6px}
+input{flex:1;min-width:0;min-height:46px;font:1rem var(--text);color:var(--ink);padding:0 10px;border:1.5px solid var(--soft);border-radius:8px;background:#fff}
+input::placeholder{color:var(--soft);opacity:1}
+.send{min-height:46px;padding:0 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700}
+.jump{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:var(--ink);color:#fff;text-align:left;padding:4px 8px}
+.jump span{text-decoration:underline;text-underline-offset:3px}
+.voice{margin-top:10px;min-height:44px;padding:0 12px;background:transparent;border:1.5px solid var(--ink);border-radius:8px}
+.voice[aria-pressed=true]{background:var(--ink);color:#fff}
+.voice-note{margin:6px 0 0;font-size:.9375rem}
+
+/* the owner's text, hung on a copper riser */
+.owner{margin-top:26px;min-width:0;scroll-margin-top:12px}
+h2{font-size:1.375rem;line-height:1.15;margin:0 0 3px}
+.when{margin:0 0 12px;color:var(--soft)}
+.when.done{color:var(--ink);font-weight:600}
+.sms{background:var(--paper);padding:15px 14px 16px;position:relative}
+.sms-title{margin:0 0 12px;font-weight:700}
+.sms-title.urgent{color:var(--alarm)}
+.riser{list-style:none;margin:0;padding:0;position:relative}
+.riser::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#7f3c1c,#cf8258 38%,#a4522a 72%,#76371a)}
+.riser li{position:relative;padding:0 0 13px 34px;min-height:57px}
+.riser li:last-child{padding-bottom:0;min-height:46px}
+.riser li::before{content:"";position:absolute;z-index:1;left:0;top:4px;width:22px;height:17px;background:var(--paper);border:3px solid var(--copper)}
+.riser li.got::before{background:var(--copper)}
+.riser li.hot::before{background:var(--alarm);border-color:var(--alarm)}
+.riser span{display:block;font-size:.9375rem;color:var(--soft);line-height:1.3}
+.riser strong{display:block;font-size:1.0625rem;font-weight:600;overflow-wrap:anywhere;line-height:1.35;min-height:1.35em}
+.riser li:not(.got):not(.none) strong{width:min(190px,80%);border-bottom:1.5px dashed var(--line)}
+.riser li.hot strong{color:var(--alarm)}
+.extra{margin:14px 0 0;padding-top:11px;border-top:1.5px dashed var(--line);overflow-wrap:anywhere}
+.extra p{margin:0}
+.extra p+p{margin-top:5px}
+footer{margin-top:26px;padding-top:12px;border-top:1.5px solid var(--ink)}
+footer p{margin:0;max-width:70ch}
+
+@media(max-width:819px){.screen.off{height:auto;min-height:0}.idle{gap:26px;padding-top:20px}.day{margin-bottom:16px}}
+@media(min-width:820px){
+.wrap{padding:30px 32px 26px}
+h1{font-size:2.5rem}
+.made-up{margin-bottom:24px}
+.pair{display:grid;grid-template-columns:400px minmax(0,1fr);gap:76px;align-items:start}
+.screen{height:548px}
+.jump{display:none}
+.owner{margin-top:0;position:relative}
+.sms{max-width:480px;padding:20px 22px 22px}
+.sms::before{content:"";position:absolute;right:100%;top:71px;width:78px;height:10px;background:linear-gradient(#7f3c1c,#cf8258 38%,#a4522a 72%,#76371a)}
+.sms::after{content:"";position:absolute;left:-13px;top:65px;width:13px;height:22px;background:var(--copper)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Call a plumber after closing time. See what the owner gets.</h1>
+<p class="made-up"><b>Invented firm.</b> <span id="madeUp"></span></p>
+</header>
+<main class="pair">
+<section aria-label="The caller's phone">
+  <div class="phone" id="phone"><div class="screen off" id="screen">
+    <div class="idle" id="idle">
+      <div><p class="clock" id="clock"></p><p class="day" id="day"></p>
+      <p class="firm" data-firm></p><p id="closed"></p></div>
+      <button class="go" id="start" type="button">Call after hours</button>
+    </div>
+    <div class="bar" id="bar" hidden><div><span class="firm" data-firm></span><span class="state" id="state"></span></div>
+      <button class="end" id="hang" type="button">Hang up</button></div>
+    <div class="log" id="log" role="log" aria-label="Call" tabindex="0" hidden></div>
+    <div class="answer" id="answer" hidden>
+      <div class="chips" id="chips" role="group" aria-label="Suggested answers"></div>
+      <form id="form" autocomplete="off"><input id="say" maxlength="160" aria-label="Your answer" placeholder="Or type your answer" enterkeyhint="send"><button class="send">Say it</button></form>
+    </div>
+    <div class="answer" id="over" hidden><button class="go" id="again" type="button">Call again</button></div>
+  </div>
+  <button class="jump" id="jump" type="button" hidden><span id="jumpText"></span></button></div>
+  <button class="voice" id="voice" type="button" aria-pressed="false">Read questions aloud: off</button>
+  <p class="voice-note" id="voiceNote" role="status" hidden></p>
+</section>
+<section class="owner" id="owner" tabindex="-1" aria-labelledby="ownerHead">
+  <h2 id="ownerHead"></h2>
+  <p class="when" id="when" role="status"></p>
+  <div class="sms"><p class="sms-title" id="smsTitle"></p>
+  <ul class="riser" id="riser"></ul>
+  <div class="extra" id="extra" hidden></div></div>
+</section>
+</main>
+<footer><p>This page follows a fixed script in your browser. The real assistant is connected to a phone number and an AI voice service. Nothing you type here is sent or saved.</p></footer>
+</div>
+<script>
+const CONFIG={firm:'Quillfeather Plumbing',owner:'Sam',clock:'9:47 pm',day:'Friday',closed:'Closed. Opens Monday at 7 am.'};
+const $=id=>document.getElementById(id);
+const FIELDS=[['name','Name'],['address','Address'],['problem','What is wrong'],['water','Water running now'],['number','Call back']];
+const ASK={
+ name:'What is your name?',
+ address:'What is the address?',
+ problem:'What is wrong?',
+ water:'Is water running or leaking right now?',
+ number:'What number can '+CONFIG.owner+' call you back on?'};
+const CHIPS={
+ name:['Dana Whitlock','How much will it cost?'],
+ address:['12 Sample Street',"I don't know"],
+ problem:['A pipe burst under the sink','No hot water','I smell gas'],
+ water:['Yes, it is running','No',"I don't know"],
+ number:['555 555 0142','555 0142','The number I am calling from'],
+ gas:['Yes','No'],
+ confirm:['Yes, that is right','No, change something'],
+ change:['Name','Address','What is wrong','Water','Number']};
+const SECOND={
+ name:'That is fine. What should '+CONFIG.owner+' call you?',
+ address:'That is fine. Which street are you on, or what is close by?',
+ problem:'That is fine. What do you see or hear?',
+ water:'That is fine. Can you see or hear water where it should not be?',
+ number:'Can you look it up? You can also say "the number I am calling from".'};
+const UNKNOWN={name:'Not given',address:'Not known, ask when you call',problem:'Caller is not sure',water:'Caller is not sure',number:'Not given'};
+
+let s,timer,lastSaid='',voiceOn=false;
+const fresh=()=>({live:false,busy:false,step:'name',data:{},tries:{},notes:[],price:false,danger:'',ended:'',held:'',gasClear:false,editing:false});
+
+/* ---------- understanding an answer ---------- */
+const tidy=t=>t.replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim();
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const DUNNO=/\b(?:i (?:really )?(?:don'?t|do not) know|don'?t know|not (?:really )?sure|no idea|no clue|dunno|unsure|idk)\b/i;
+const REFUSE=/\b(?:rather not|prefer not|won'?t (?:say|tell)|not telling|skip)\b/i;
+const PRICE=/\bhow much (?:is|does|do|will|would|to|for|money)\b|^how much\??$|\bhow much\?|\bwhat(?:'s| is| are| do| does| will| would)\b.*\b(?:prices?|cost|charges?|rates?|fees?)\b|\bcosts?\b|\bpricing\b|\b(?:the|your) (?:prices?|rates?|fees?)\b|\bprices?\?|\b(?:a|an|free) (?:quote|estimate)\b|\bexpensive\b|\bdo you charge\b/i;
+
+function danger(t){
+  if(/\b(?:carbon monoxide|co (?:alarm|detector))\b/i.test(t))return 'co';
+  if(/\b(?:on fire|house fire|electrocuted|unconscious|can'?t breathe|badly hurt)\b/i.test(t))return '911';
+  if(s.gasClear)return '';
+  // take out "I don't smell gas" first, then look at what is left
+  const left=t.replace(/\b(?:don'?t|do not|can'?t|cannot|didn'?t|doesn'?t)\s+(?:really\s+)?(?:smell|notice)(?:\s+(?:any|the|of|like))*\s+gas\b/gi,' ')
+              .replace(/\bno\s+(?:gas\s+(?:smell|odou?r|leak)|(?:smell|odou?r)\s+of\s+gas)\b/gi,' ')
+              .replace(/\bgas\s+station\b/gi,' ');
+  if(/\brotten eggs?\b|\bsmell\w*\b[^.?!]*\bgas\b|\bgas\b[^.?!]*\b(?:smell\w*|leak\w*|odou?r|hiss\w*)\b|\bleak\w*\s+gas\b/i.test(left))return 'gas';
+  return /\bgas\b/i.test(left)?'maybe':'';
+}
+/* what is left of the answer once the price question is taken out */
+function withoutPrice(t){
+  const at=t.search(/\b(?:and |but |so )?(?:how much|what(?:'s| is| are| do| does| will| would) (?:it|that|this|you|the|your))\b/i);
+  let r=at>0?t.slice(0,at):t.split(/(?<=[.?!,;])\s+/).filter(x=>!PRICE.test(x)).join(' ');
+  r=r.replace(/[\s,;]+$/,'');
+  return /[a-z]{2,}|\d{3,}/i.test(r)&&!PRICE.test(r)&&!/^(?:hi|hello|hey|ok|okay|well|so|and|but)[.!,]?$/i.test(r)?r:'';
+}
+function digits(t){
+  const w={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+  let d=t.replace(/\b(?:ext(?:ension)?|x)\.?\s*\d+\s*$/i,'')
+    .replace(/\b(double|triple)\s+(\w+)/gi,(m,k,n)=>(n+' ').repeat(k.toLowerCase()==='double'?2:3))
+    .replace(/\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/gi,m=>w[m.toLowerCase()]).replace(/\D/g,'');
+  return d.length===11&&d[0]==='1'?d.slice(1):d;
+}
+const pretty=d=>'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+function yesNo(t){
+  if(/\b(?:won'?t|can'?t|cannot|doesn'?t|not|hasn'?t|didn'?t) (?:been )?(?:able to )?(?:stop|shut|turn|find)\w*/i.test(t))return 'yes';
+  if(/^(?:no|nope|nah)\b|\bnot (?:running|leaking|right now|now|any ?more)\b|\bisn'?t\b|\bstopped\b|\b(?:turned|shut|switched) (?:it |the water )?off\b|\b(?:it|water) is off\b/i.test(t))return 'no';
+  if(/^(?:yes|yeah|yep|yup|sure|correct|right|ok|okay)\b|\b(?:running|leaking|dripping|pouring|spraying|flooding|everywhere|still)\b/i.test(t))return 'yes';
+  return '';
+}
+const TROUBLE=/\b(?:pipe|leak\w*|burst|toilet|sink|drain|water|heater|heating|tap|faucet|blocked|clogged|flood\w*|sewer|boiler|shower)\b/i;
+
+/* ---------- the call ---------- */
+function put(who,text,cls){const p=document.createElement('p');p.className=who+(cls?' '+cls:'');
+  const v=document.createElement('span');v.textContent=text;p.append(v);$('log').append(p);$('log').scrollTop=$('log').scrollHeight}
+function bot(text,then,cls){
+  s.busy=true;chips([]);
+  timer=setTimeout(()=>{s.busy=false;put('bot',text,cls);lastSaid=text;speak(text);if(then)then();else chips(CHIPS[s.step])},450);
+}
+function chips(list){const c=$('chips');c.replaceChildren();c.hidden=!list.length;
+  list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>take(t);c.append(b)});
+  $('log').scrollTop=$('log').scrollHeight}
+const save=(k,v)=>{s.data[k]=v;draw()};
+const first=k=>{s.tries[k]=(s.tries[k]||0)+1;return s.tries[k]===1};
+
+function next(lead){
+  s.gasClear=false;
+  const open=FIELDS.map(f=>f[0]).find(k=>!(k in s.data));
+  if(open){s.step=open;return bot((lead?lead+' ':'')+ASK[open])}
+  s.step='confirm';
+  const d=s.data,callback=/^\(/.test(d.number)?'I have '+d.number+' as your number. ':'';
+  bot((lead?lead+' ':'')+callback+'Is everything in the message right?');
+}
+function take(raw){
+  const t=tidy(raw);if(!t||!s.live||s.busy)return false;
+  put('me',t);understand(t);return true;
+}
+function understand(t){
+  if(s.step==='gas'){
+    const only=t,held=s.held;
+    if(yesNo(t)==='no'||/\b(?:don'?t|do not|can'?t) smell\b/i.test(only)){s.step=s.back;s.gasClear=true;s.held='';return understand(held)}
+    return leave('gas');
+  }
+  const d=danger(t);
+  if(d==='maybe'){s.held=t;s.back=s.step;s.step='gas';return bot('You said gas. Do you smell gas right now?')}
+  if(d)return leave(d);
+
+  if(PRICE.test(t)){
+    s.price=true;draw();
+    const rest=withoutPrice(t),told=CONFIG.owner+' will tell you the price. I cannot give one.';
+    if(!rest||s.step==='confirm'||s.step==='change')return bot(told+' '+(s.step==='confirm'?'Is everything in the message right?':s.step==='change'?'What should I change?':ASK[s.step]));
+    return answer(rest,told);
+  }
+  answer(t,'');
+}
+function answer(t,lead){
+  const k=s.step,again=q=>bot((lead?lead+' ':'')+q);
+  const repeat=()=>k==='confirm'?'Is everything in the message right?':k==='change'?'What should I change?':ASK[k];
+  if(/\b(?:robot|real person|human|a machine|are you ai|a bot)\b/i.test(t))return again('I am an automated assistant. '+CONFIG.owner+' reads every message. '+repeat());
+  if(/\b(?:speak|talk) (?:to|with)\b|\bput me through\b/i.test(t))return again('Nobody is in the office now. I will pass your message to '+CONFIG.owner+'. '+repeat());
+  if(/\b(?:when|how soon|how long)\b.*\b(?:come|here|someone|you|call|take|arrive|get)\b/i.test(t))return again('I cannot promise a time. '+CONFIG.owner+' will tell you on the call back. '+repeat());
+
+  if(k==='confirm'){
+    if(/\b(?:change|wrong|mistake|incorrect|not right)\b/i.test(t)||yesNo(t)==='no'){s.step='change';return bot('What should I change?')}
+    if(yesNo(t)==='yes'||/\b(?:all good|that'?s it|thanks|thank you|fine)\b/i.test(t))return finish();
+    s.notes.push(cap(t));draw();return bot('I added that. Is the rest right?');
+  }
+  if(k==='change'){
+    const f=/\bname\b/i.test(t)?'name':/\baddress|street\b/i.test(t)?'address':/\bnumber|phone\b/i.test(t)?'number':/\bwrong|problem\b/i.test(t)?'problem':/\bwater\b/i.test(t)?'water':'';
+    if(!f)return bot('I can change the name, the address, what is wrong, the water or the number. Which one?');
+    delete s.data[f];s.tries[f]=0;draw();return next('OK.');
+  }
+
+  // "I don't know", unless the caller goes on to say something useful
+  if(k==='address'&&s.half&&(REFUSE.test(t)||DUNNO.test(t))){save(k,s.half+' (no house number given)');s.half='';return next(lead||'That is fine.')}
+  if(REFUSE.test(t)){save(k,UNKNOWN[k]);return next(lead||'That is fine.')}
+  if(DUNNO.test(t)){
+    const more=t.replace(DUNNO,' ').replace(/^[\s,.;:-]+|[\s,.;:-]+$/g,'').replace(/^(?:but|maybe|i think|sorry)[\s,]+/i,'');
+    if(more.split(/\s+/).filter(Boolean).length>=2&&(k==='problem'||(k==='address'&&/\b(?:street|road|avenue|lane|near|by|next)\b/i.test(more))))t=more;
+    else{if(first(k))return again(SECOND[k]);save(k,UNKNOWN[k]);return next(lead||(k==='number'?'That is fine.':'That is fine, '+CONFIG.owner+' will ask you.'))}
+  }
+
+  if(k==='name'){
+    if(/^(?:hi|hello|hey|good evening|yes|ok|okay|help)[.! ]*$/i.test(t))return again(ASK.name);
+    const n=t.replace(/^(?:(?:hi|hello|hey)[,.! ]+)?(?:my name is|my name's|the name is|this is|it is|it's|i am|i'm)\s+/i,'').replace(/[.!]+$/,'');
+    if(TROUBLE.test(n)&&n.split(' ').length>2){save('problem',cap(n));return again('I wrote that down. '+ASK.name)}
+    if(!/[a-z\u00c0-\uffff]/i.test(n)){if(first(k))return again('I did not catch a name. '+ASK.name);save(k,UNKNOWN[k]);return next(lead)}
+    save(k,cap(n));return next(lead||'Thank you.');
+  }
+  if(k==='address'){
+    const a=t.replace(/^(?:i'm at|i am at|it's|it is|i live at|the address is|my address is)\s+/i,'').replace(/[.!]+$/,'');
+    if(!/\d/.test(a)&&first(k)){s.half=cap(a);return again('Is there a house number?')}
+    let full=cap(a);
+    if(s.half){const num=a.match(/^(?:(?:yes|house|number|no\.?|it's|it is|#)[\s,]*)*(\d+\s?[a-z]?)$/i);
+      full=num?num[1]+' '+s.half:/^(?:no|nope)\b/i.test(a)?s.half+' (no house number given)':/\d/.test(a)?full:s.half+', '+a;s.half=''}
+    save(k,full);return next(lead||'Got it.');
+  }
+  if(k==='problem'){
+    if(!/[a-z]{2}/i.test(t))return again('Can you say it in a few words? '+ASK.problem);
+    save(k,cap(t));return next(lead||'I am sorry to hear that.');
+  }
+  if(k==='water'){
+    const y=yesNo(t);
+    if(!y&&first(k))return again('Sorry, is that a yes or a no? '+ASK.water);
+    save(k,y==='yes'?'Yes':y==='no'?'No':cap(t));
+    return next(lead||(y==='yes'?'If you can reach the main shut-off valve safely, turn it off.':'OK.'));
+  }
+  if(k==='number'){
+    if(/\b(?:calling from|this (?:number|one|phone)|same number)\b/i.test(t)&&digits(t.replace(/\bone\b/gi,'')).length<3){save(k,'The number this call came from');return next(lead)}
+    const d=digits(t);
+    if(d.length===10&&/^[2-9]/.test(d)){save(k,pretty(d));return next(lead)}
+    s.tries.number=(s.tries.number||0)+1;
+    if(s.tries.number>=3){save(k,d?d+' (please check, '+d.length+' digits)':'Not given');return next('I wrote it down as you said it.')}
+    if(!d.length)return again('I did not hear a number. '+ASK.number);
+    if(d.length===10)return again('An area code cannot start with '+d[0]+'. Can you say the number again?');
+    return again('I heard '+d.length+(d.length===1?' digit':' digits')+'. I need 10, with the area code. Can you say it again?');
+  }
+}
+function leave(kind){
+  s.danger=kind;if(!s.data.problem)s.data.problem={gas:'Smell of gas',co:'Carbon monoxide alarm','911':'Emergency'}[kind];draw();
+  const text=kind==='911'?'Please hang up and call 911 now. I will tell '+CONFIG.owner+' that you called. Goodbye.'
+   :'Leave the house now, with everyone in it. Do not touch switches or light anything. When you are outside, call your gas company or 911. I will end this call so your phone is free. Goodbye.';
+  bot(text,()=>stop('assistant'),'danger');
+}
+function finish(){const none=!/^\(|^The number/.test(s.data.number);
+  bot('Thank you. '+CONFIG.owner+' gets this message now'+(none?'. Without a full number '+CONFIG.owner+' cannot call you back, so please call again when we open. ':' and will call you back. ')+'Goodbye.',()=>stop('done'))}
+function stop(how){
+  clearTimeout(timer);s.live=false;s.busy=false;s.ended=how;
+  if(how==='caller'){hush();put('bot','You hung up.')}
+  $('answer').hidden=true;$('over').hidden=false;$('hang').hidden=true;$('state').textContent='Call ended';
+  $('log').scrollTop=$('log').scrollHeight;draw();
+  if(!touch())$('again').focus({preventScroll:true});
+}
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+function start(){
+  clearTimeout(timer);hush();s=fresh();s.live=true;
+  $('log').replaceChildren();$('idle').hidden=true;$('over').hidden=true;
+  ['bar','log','answer','hang','jump'].forEach(i=>$(i).hidden=false);$('state').textContent='On the call';$('say').value='';
+  $('screen').classList.remove('off');
+  if(matchMedia('(max-width:819px)').matches)$('phone').scrollIntoView({block:'start'});
+  draw();bot('Hello, this is '+CONFIG.firm+'. The office is closed. I am an automated assistant and I take messages for '+CONFIG.owner+'. '+ASK.name);
+  if(!touch())$('say').focus({preventScroll:true});
+}
+
+/* ---------- the owner's text ---------- */
+function draw(){
+  const n=FIELDS.filter(f=>f[0] in s.data).length;
+  $('riser').replaceChildren(...FIELDS.map(([k,label])=>{
+    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('strong'),v=s.data[k];
+    a.textContent=label;b.textContent=v||'';if(!v&&s.ended)b.textContent='Not asked';
+    li.className=(v?'got':s.ended?'none':'')+(k==='water'&&v==='Yes'?' hot':'');li.append(a,b);return li}));
+  const urgent={gas:'URGENT. Caller smells gas.',co:'URGENT. Carbon monoxide alarm.','911':'URGENT. Emergency at the caller\'s address.'}[s.danger];
+  $('smsTitle').textContent=urgent||(s.ended==='caller'?'Caller hung up early':'After-hours call, '+CONFIG.day+' '+CONFIG.clock);
+  $('smsTitle').classList.toggle('urgent',!!urgent);
+  const x=[];
+  if(urgent)x.push(s.danger==='911'?'Told to call 911.':'Told to leave the house and call the gas company or 911.');
+  if(s.price)x.push('Asked about the price. Told that you will answer that.');
+  s.notes.forEach(t=>x.push('Caller added: '+t));
+  $('extra').hidden=!x.length;$('extra').replaceChildren(...x.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+  const w=s.ended?'Call ended. '+CONFIG.owner+' gets this text now.':s.live?'Filling in while the caller talks.':'Empty until you call.';
+  if($('when').textContent!==w)$('when').textContent=w;$('when').classList.toggle('done',!!s.ended);
+  $('jumpText').textContent=s.ended||s.danger?'See the text '+CONFIG.owner+' gets':'See '+CONFIG.owner+"'s text ("+n+' of 5 filled in)';
+}
+
+/* ---------- voice: only voices stored on this device, so nothing leaves the page ---------- */
+const synth=window.speechSynthesis;
+const localVoice=()=>{const v=synth?synth.getVoices().filter(x=>x.localService&&/^en/i.test(x.lang)):[];return v.find(x=>/^en[-_]US/i.test(x.lang))||v[0]};
+function hush(){if(synth)synth.cancel()}
+function speak(t){if(!voiceOn)return;const v=localVoice();if(!v)return;hush();
+  const u=new SpeechSynthesisUtterance(t.replace(/\((\d{3})\) (\d{3})-(\d{4})/g,(m,a,b,c)=>[a,b,c].map(x=>x.split('').join(' ')).join(', ')));u.voice=v;u.lang=v.lang;synth.speak(u)}
+function toggleVoice(){
+  if(!voiceOn&&!localVoice()){$('voiceNote').textContent='This browser has no voice of its own, so the call stays in writing.';$('voiceNote').hidden=false;return}
+  voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent='Read questions aloud: '+(voiceOn?'on':'off');$('voiceNote').hidden=true;
+  if(voiceOn&&s.live&&!s.busy)speak(lastSaid);else if(!voiceOn)hush();
+}
+if(synth)synth.getVoices();else $('voice').hidden=true;
+
+document.querySelectorAll('[data-firm]').forEach(e=>e.textContent=CONFIG.firm);
+$('madeUp').textContent=CONFIG.firm+' does not exist. It was made up for this demo.';
+$('clock').textContent=CONFIG.clock;$('day').textContent=CONFIG.day;$('closed').textContent=CONFIG.closed;$('ownerHead').textContent='The text '+CONFIG.owner+', the owner, gets';
+$('start').onclick=$('again').onclick=start;$('voice').onclick=toggleVoice;
+$('hang').onclick=()=>s.live&&stop('caller');
+$('form').onsubmit=e=>{e.preventDefault();if(take($('say').value))$('say').value=''};
+$('jump').onclick=()=>{$('owner').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('owner').focus({preventScroll:true})};
+addEventListener('pagehide',hush);
+s=fresh();draw();
+</script>
+</body>
+</html>
